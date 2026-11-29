@@ -50,6 +50,7 @@ const RELEASES = [
   { id: "vantage", title: "Vantage", type: "EP", year: 2025, date: "12 Feb 2025", featured: true,
     credits: "Production by EMI, RVLPHEE, dantespromise × Torenomade and SYMB4 · feat. Stew",
     cover: "https://i1.sndcdn.com/artworks-5BcDzG242pXEGWsy-bMtXnQ-t500x500.jpg",
+    hires: "https://i1.sndcdn.com/artworks-5BcDzG242pXEGWsy-bMtXnQ-original.png",
     url: "https://soundcloud.com/symb4/sets/vantage",
     tracks: [
       ["Inside", "feat. Stew · prod. EMI", "https://soundcloud.com/symb4/inside-feat-stew-prod-emi"],
@@ -62,19 +63,24 @@ const RELEASES = [
     ] },
   { id: "style", title: "STYLE", type: "Single", year: 2024,
     cover: "https://i1.sndcdn.com/artworks-ElFLlqpR6oEd4p1e-LKcoNA-t500x500.jpg",
+    hires: "https://i1.sndcdn.com/artworks-ElFLlqpR6oEd4p1e-LKcoNA-original.jpg",
     url: "https://soundcloud.com/symb4/style" },
   { id: "caliber", title: "Caliber", type: "Single", year: 2023, credits: "prod. Quirze",
     cover: "https://i1.sndcdn.com/artworks-6iqtcGRTBTy2KncB-BqzvBw-t500x500.jpg",
+    hires: "https://i1.sndcdn.com/artworks-6iqtcGRTBTy2KncB-BqzvBw-original.jpg",
     url: "https://soundcloud.com/symb4/caliber-prodquirze" },
   { id: "limits", title: "LIMITS", type: "Single", year: 2023, credits: "prod. Tjriverss × Promise",
     cover: "https://i1.sndcdn.com/artworks-gHTNkSzqNaoGunAO-r6pSnw-t500x500.jpg",
+    hires: "https://i1.sndcdn.com/artworks-gHTNkSzqNaoGunAO-r6pSnw-original.jpg",
     url: "https://soundcloud.com/symb4/limits-prodtjriverss-x-promise" },
   { id: "switching-ideas", title: "Switching Ideas", type: "Single", year: 2022,
     cover: "https://i1.sndcdn.com/artworks-0wyrQja105ZweeVT-WDIjnQ-t500x500.jpg",
+    hires: "https://i1.sndcdn.com/artworks-0wyrQja105ZweeVT-WDIjnQ-original.jpg",
     url: "https://soundcloud.com/symb4/switching-ideas" },
   { id: "living-in-reality", title: "LIVING IN REALITY", type: "EP", year: 2022, date: "21 Jul 2022",
     credits: "Production by Abalonegray, MikeFrost and 777toreno · feat. Vagex",
     cover: "https://i1.sndcdn.com/artworks-yaJIvDknnIzjDxIn-gEkf1A-t500x500.jpg",
+    hires: "https://i1.sndcdn.com/artworks-yaJIvDknnIzjDxIn-gEkf1A-original.jpg",
     url: "https://soundcloud.com/symb4/sets/living-in-reality",
     tracks: [
       ["Jealous", "prod. Abalonegray", "https://soundcloud.com/symb4/jealous-prod-abalonegray"],
@@ -149,7 +155,7 @@ $("#statFrom").textContent = minPrice != null ? `$${minPrice}` : "—";
    ============================================================ */
 const playerEl = $("#player");
 const spin = { beat: false, music: false };
-const setSpin = () => { Ring.boost = spin.beat || spin.music; }; // the hero ring speeds up while music plays
+const setSpin = () => {}; // (the old spinning ring reacted to playback; the reel doesn't need to)
 
 const Player = {
   queue: [], index: -1, item: null, audio: new Audio(),
@@ -388,89 +394,49 @@ if (SITE.email) {
 }
 
 /* ============================================================
-   HERO RING — releases + beats on a slowly turning 3D ring.
-   Drag to spin; click a card to jump to it.
+   HERO REEL — release artwork, rebuilt in vertical strips on
+   every change (like the CUUB reference). Hover pauses it.
    ============================================================ */
-const Ring = {
-  stage: $("#heroStage"), el: $("#ring"), cards: [], items: [],
-  angle: -15, vel: 0, R: 420, boost: false, hover: false, dragging: false, visible: true,
+const Reel = {
+  el: $("#reel"), i: 0, N: 10, DUR: 6000, swap: null,
   reduce: matchMedia("(prefers-reduced-motion: reduce)").matches,
-
+  items: RELEASES.filter((r) => r.hires || r.cover),
+  img(r) { return r.hires || r.cover; },
   init() {
-    for (let i = 0; i < 6; i++) { // alternate releases and beats, up to 12 cards
-      if (RELEASES[i]) this.items.push({ kind: "release", item: RELEASES[i] });
-      if (BEATS[i]) this.items.push({ kind: "beat", item: BEATS[i] });
+    if (!this.items.length) return;
+    this.items.forEach((r) => { new Image().src = this.img(r); }); // preload so changes are instant
+    $(".reel-strips", this.el).innerHTML = Array.from({ length: this.N }, (_, i) =>
+      `<span><i style="--i:${i};--n:${this.N};--from:${i % 2 ? "100%" : "-100%"}"></i></span>`).join("");
+    $("#reelProgress").addEventListener("animationend", () => this.go(1));
+    $("#reelPrev").addEventListener("click", (e) => { e.stopPropagation(); this.go(-1); });
+    $("#reelNext").addEventListener("click", (e) => { e.stopPropagation(); this.go(1); });
+    this.el.addEventListener("click", (e) => { if (!e.target.closest(".reel-nav")) this.open(); });
+    this.show(0, true);
+  },
+  go(d) { this.show((this.i + d + this.items.length) % this.items.length); },
+  show(i, first) {
+    this.i = i;
+    const r = this.items[i], url = `url('${esc(this.img(r))}')`;
+    const art = $(".reel-art", this.el), strips = $$(".reel-strips i", this.el);
+    $(".reel-bg", this.el).style.backgroundImage = url;
+    if (first || this.reduce) {
+      art.style.backgroundImage = url;
+    } else {
+      strips.forEach((s) => { s.style.backgroundImage = url; s.style.animation = "none"; void s.offsetWidth; s.style.animation = ""; });
+      clearTimeout(this.swap);
+      this.swap = setTimeout(() => { art.style.backgroundImage = url; }, 900 + this.N * 55);
     }
-    this.el.innerHTML = this.items.map(({ kind, item }, i) => {
-      const [c1, c2, c3] = paletteFor(item), vars = `--c1:${c1};--c2:${c2};--c3:${c3};`;
-      return kind === "release"
-        ? `<div class="ring-card is-release" data-i="${i}" style="${vars}${item.cover ? `background-image:url('${esc(item.cover)}')` : ""}">
-             <div class="rc-cap"><span>${esc(item.type)} · ${item.year}</span><strong>${esc(item.title)}</strong></div></div>`
-        : `<div class="ring-card is-beat" data-i="${i}" style="${vars}">
-             <span class="rc-kicker">Beat · ${money(item.price)}</span><strong class="rc-title">${esc(item.title)}</strong>
-             <span class="rc-genre">Prod. ${esc(SITE.name)}</span></div>`;
-    }).join("");
-    this.cards = $$(".ring-card", this.el);
-    this.layout();
-    addEventListener("resize", () => this.layout());
-    new IntersectionObserver(([en]) => { this.visible = en.isIntersecting; }).observe($(".hero"));
-    this.bindPointer();
-    this.frame(0);
+    $("#reelCount").textContent = String(i + 1).padStart(2, "0");
+    $("#reelTitle").textContent = r.title;
+    $("#reelMeta").textContent = `${r.type} · ${r.year}`;
+    $("#reelOpen").setAttribute("aria-label", `Open ${r.title} (${r.type}, ${r.year})`);
+    const bar = $("#reelProgress");
+    bar.style.animation = "none"; void bar.offsetWidth;
+    bar.style.animation = this.reduce ? "none" : `reelbar ${this.DUR}ms linear forwards`;
   },
-  layout() {
-    const w = this.cards[0]?.offsetWidth || 200;
-    this.R = Math.max(w * 1.3, (w * 1.22 * this.cards.length) / (2 * Math.PI));
-    this.el.style.setProperty("--r", `${this.R}px`);
-  },
-  frame(dt) {
-    if (!this.dragging) {
-      const target = this.reduce ? 0 : this.hover ? 0.01 : this.boost ? 0.18 : 0.06; // degrees per 60fps frame
-      this.vel += (target - this.vel) * Math.min(1, dt / 320); // friction back to cruising speed
-      this.angle += this.vel * (dt / 16.67);
-    }
-    const step = 360 / this.cards.length;
-    this.cards.forEach((c, i) => {
-      const th = this.angle + i * step, face = Math.cos((th * Math.PI) / 180);
-      const vis = Math.max(0, (face + 0.1) / 1.1); // fades out as a card turns away
-      c.style.transform = `rotateY(${th.toFixed(2)}deg) translateZ(${this.R.toFixed(1)}px)`;
-      c.style.opacity = vis.toFixed(3);
-      c.style.filter = `brightness(${(0.8 + 0.2 * vis).toFixed(3)})`; // on beige, fade rather than darken
-      c.style.pointerEvents = face > 0.3 ? "auto" : "none";
-    });
-  },
-  bindPointer() {
-    const s = this.stage;
-    let lastX = 0, lastT = 0, moved = 0;
-    s.addEventListener("pointerdown", (e) => {
-      this.dragging = true; moved = 0; lastX = e.clientX; lastT = performance.now();
-      s.setPointerCapture(e.pointerId); s.classList.add("dragging");
-    });
-    s.addEventListener("pointermove", (e) => {
-      if (!this.dragging) { this.hover = !!e.target.closest(".ring-card"); return; }
-      const dx = e.clientX - lastX, now = performance.now();
-      this.angle += dx * 0.25; moved += Math.abs(dx);
-      const v = (dx * 0.25) / Math.max(1, (now - lastT) / 16.67);
-      this.vel = Math.max(-6, Math.min(6, v)); // flick speed, capped so it can't go wild
-      lastX = e.clientX; lastT = now;
-    });
-    const end = (e, cancelled) => {
-      if (!this.dragging) return;
-      this.dragging = false; s.classList.remove("dragging");
-      if (performance.now() - lastT > 120) this.vel = 0; // held still before letting go: no fling
-      if (!cancelled && moved < 6) this.open(document.elementFromPoint(e.clientX, e.clientY)?.closest(".ring-card"));
-    };
-    s.addEventListener("pointerup", (e) => end(e, false));
-    s.addEventListener("pointercancel", (e) => end(e, true));
-    s.addEventListener("pointerleave", () => { this.hover = false; });
-  },
-  open(card) {
-    if (!card) return;
-    const { kind, item } = this.items[+card.dataset.i];
-    if (kind === "release") {
-      currentRelease = item; renderFeatured();
-      return $("#featured").scrollIntoView({ behavior: "smooth", block: "start" });
-    }
-    jumpToBeat(item);
+  open() {
+    currentRelease = this.items[this.i]; renderFeatured();
+    $("#featured").scrollIntoView({ behavior: "smooth", block: "start" });
   },
 };
 
@@ -524,12 +490,11 @@ function toast(msg) {
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 3800);
 }
 
-renderBeats(); renderFeatured(); Ring.init();
+renderBeats(); renderFeatured(); Reel.init();
 let lastFrame = performance.now();
 (function loop(now) {
   const dt = Math.min(64, now - lastFrame); lastFrame = now;
   if (Player.playing) UI.tick();
-  if (Ring.visible) Ring.frame(dt);
   requestAnimationFrame(loop);
 })(performance.now());
 const io = new IntersectionObserver((entries) => entries.forEach((en) => { if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); } }), { threshold: 0.12 });

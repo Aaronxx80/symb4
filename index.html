@@ -54,21 +54,22 @@
           </button>
         </div>
 
-        <!-- 3D ring of releases + beats over a dusk scene, with glass orbs. Drag to spin, tap a card to open it. -->
-        <div class="stage-card">
-          <div class="stage-scene" aria-hidden="true"></div>
-          <div class="hero-wordmark" aria-hidden="true" data-site-name-plain>SYMB4</div>
-          <div class="hero-stage" id="heroStage" aria-hidden="true">
-            <div class="ring" id="ring"></div>
+        <!-- cinematic reel: release artwork rebuilds itself in vertical strips; click to open the release -->
+        <div class="stage-card reel" id="reel">
+          <div class="reel-bg" aria-hidden="true"></div>
+          <div class="reel-art" aria-hidden="true"></div>
+          <div class="reel-strips" aria-hidden="true"></div>
+          <div class="reel-shade" aria-hidden="true"></div>
+          <div class="reel-grid" aria-hidden="true"><i class="v"></i><i class="h"></i><b class="x1">+</b><b class="x2">+</b><b class="x3">+</b></div>
+          <span class="reel-tag reel-tag-l" aria-hidden="true"><i></i>Now showing</span>
+          <span class="reel-tag reel-tag-c" id="reelMeta" aria-hidden="true"></span>
+          <div class="reel-nav">
+            <button type="button" id="reelPrev" aria-label="Previous release"><svg viewBox="0 0 24 24"><path d="M15 5 8 12l7 7"/></svg></button>
+            <button type="button" id="reelNext" aria-label="Next release"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
           </div>
-          <span class="orb orb-1" aria-hidden="true"></span>
-          <span class="orb orb-2" aria-hidden="true"></span>
-          <span class="orb orb-3" aria-hidden="true"></span>
-          <div class="stage-label">
-            <span class="eyebrow">SYMB4 — beats &amp; records</span>
-            <h1>Sound, tailored.</h1>
-          </div>
-          <span class="stage-tag" aria-hidden="true"><b>Drag the ring</b><span>Tap a card to open it</span><i></i></span>
+          <button type="button" class="reel-open" id="reelOpen"><span class="reel-count" id="reelCount">01</span><span class="reel-title" id="reelTitle"></span></button>
+          <h1 class="reel-h1">Sound,<br>tailored.</h1>
+          <span class="reel-bar" aria-hidden="true"><i id="reelProgress"></i></span>
         </div>
       </div>
     </div>
