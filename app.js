@@ -35,15 +35,15 @@ const LICENSES = [
 ];
 
 const BEATS = [
-  { id: "1323818", title: "sweep",      genres: ["Hip Hop", "Melodic"],                   tags: ["rylo rodriguez", "veeze", "lucki", "zaytoven"],           price: 30, url: "https://traktrain.com/t/1323818", audio: "" },
-  { id: "1323817", title: "UP",         genres: ["Acoustic", "Cloud Rap"],                tags: ["untiljapan", "swapa", "gunna", "the weekend"],            price: 30, url: "https://traktrain.com/t/1323817", audio: "" },
-  { id: "1323814", title: "soliciting", genres: ["Hip Hop", "Melodic", "Cloud Rap"],      tags: ["yeat", "ken carson"],                                     price: 30, url: "https://traktrain.com/t/1323814", audio: "" },
-  { id: "1323812", title: "Brand",      genres: ["Hip Hop", "Cloud Rap"],                 tags: ["chief keef", "akachi", "rylo rodriguez", "lil baby", "ian"], price: 30, url: "https://traktrain.com/t/1323812", audio: "" },
-  { id: "1323808", title: "Vacation",   genres: ["Boom Bap", "Hip Hop"],                  tags: ["untiljapan type beat"],                                   price: 30, url: "https://traktrain.com/t/1323808", audio: "" },
-  { id: "1323806", title: "Broadcast",  genres: ["Alternative", "Afrobeat", "Hip Hop"],   tags: ["swapa", "drake"],                                         price: 30, url: "https://traktrain.com/t/1323806", audio: "" },
-  { id: "1323804", title: "LIfE",       genres: ["Hip Hop"],                              tags: ["life", "the kid laroi", "rich the kid"],                  price: 30, url: "https://traktrain.com/t/1323804", audio: "" },
-  { id: "1323802", title: "start sum",  genres: ["Hip Hop"],                              tags: ["bigxthaplug", "migos", "gunna"],                          price: 30, url: "https://traktrain.com/t/1323802", audio: "" },
-  { id: "1323800", title: "Crushed",    genres: ["Hip Hop"],                              tags: ["ian", "chief keef", "veeze", "rylo rodriguez"],           price: 30, url: "https://traktrain.com/t/1323800", audio: "" },
+  { id: "1323818", title: "sweep",      tags: ["rylo rodriguez", "veeze", "lucki", "zaytoven"],           price: 30, url: "https://traktrain.com/t/1323818", audio: "" },
+  { id: "1323817", title: "UP",         tags: ["untiljapan", "swapa", "gunna", "the weekend"],            price: 30, url: "https://traktrain.com/t/1323817", audio: "" },
+  { id: "1323814", title: "soliciting", tags: ["yeat", "ken carson"],                                     price: 30, url: "https://traktrain.com/t/1323814", audio: "" },
+  { id: "1323812", title: "Brand",      tags: ["chief keef", "akachi", "rylo rodriguez", "lil baby", "ian"], price: 30, url: "https://traktrain.com/t/1323812", audio: "" },
+  { id: "1323808", title: "Vacation",   tags: ["untiljapan type beat"],                                   price: 30, url: "https://traktrain.com/t/1323808", audio: "" },
+  { id: "1323806", title: "Broadcast",  tags: ["swapa", "drake"],                                         price: 30, url: "https://traktrain.com/t/1323806", audio: "" },
+  { id: "1323804", title: "LIfE",       tags: ["life", "the kid laroi", "rich the kid"],                  price: 30, url: "https://traktrain.com/t/1323804", audio: "" },
+  { id: "1323802", title: "start sum",  tags: ["bigxthaplug", "migos", "gunna"],                          price: 30, url: "https://traktrain.com/t/1323802", audio: "" },
+  { id: "1323800", title: "Crushed",    tags: ["ian", "chief keef", "veeze", "rylo rodriguez"],           price: 30, url: "https://traktrain.com/t/1323800", audio: "" },
 ];
 
 const RELEASES = [
@@ -143,10 +143,8 @@ $("#statBeats").textContent = BEATS.length;
 $("#statReleases").textContent = RELEASES.length;
 $("#statFrom").textContent = minPrice != null ? `$${minPrice}` : "—";
 
-const genreCount = {};
-BEATS.forEach((b) => b.genres.forEach((g) => (genreCount[g] = (genreCount[g] || 0) + 1)));
-const GENRES = Object.keys(genreCount).sort((a, b) => genreCount[b] - genreCount[a]);
-$("#marqueeTrack").innerHTML = GENRES.map((g) => `<span>${esc(g)}</span><i>✦</i>`).join("").repeat(4);
+// scrolling strip under the hero: beat titles
+$("#marqueeTrack").innerHTML = BEATS.map((b) => `<span>${esc(b.title)}</span><i>✦</i>`).join("").repeat(2);
 
 /* ============================================================
    BEAT PLAYER — plays a beat's own preview file (audio field)
@@ -184,7 +182,7 @@ const UI = {
     document.body.style.setProperty("--player-h", `${playerEl.offsetHeight + 24}px`);
     $("#pCover").outerHTML = coverHTML(item, "cover-sm").replace('class="cover', 'id="pCover" class="cover');
     $("#pTitle").textContent = item.title;
-    $("#pSub").textContent = [item.genres.join(" · "), item.bpm && `${item.bpm} BPM`, item.key].filter(Boolean).join(" · ");
+    $("#pSub").textContent = [item.bpm && `${item.bpm} BPM`, item.key].filter(Boolean).join(" · ") || `Beat · ${money(item.price)}`;
     markBeat();
   },
   onState() {
@@ -209,7 +207,7 @@ function markBeat() {
 }
 
 /* ---------------- Beats list ---------------- */
-const state = { genre: "All", q: "", sort: "new" };
+const state = { q: "", sort: "new" };
 let visibleBeats = BEATS.slice();
 if (BEATS.some((b) => b.bpm)) $("#sort").insertAdjacentHTML("beforeend", '<option value="bpm-asc">BPM ↑</option><option value="bpm-desc">BPM ↓</option>');
 
@@ -222,31 +220,24 @@ function waveHTML(id) {
   return `<div class="wave" aria-hidden="true">${h}</div>`;
 }
 
-function renderChips() {
-  $("#genreChips").innerHTML = ["All", ...GENRES].map((g) =>
-    `<button class="chip ${g === state.genre ? "active" : ""}" data-genre="${esc(g)}" role="tab">${esc(g)}</button>`).join("");
-}
 
 function renderBeats() {
   const q = state.q.trim().toLowerCase();
   visibleBeats = BEATS.filter((b) =>
-    (state.genre === "All" || b.genres.includes(state.genre)) &&
-    (!q || [b.title, ...b.genres, ...(b.tags || []), b.key].join(" ").toLowerCase().includes(q)));
+    !q || [b.title, ...(b.tags || []), b.key].join(" ").toLowerCase().includes(q));
   if (state.sort === "az") visibleBeats.sort((a, b) => a.title.localeCompare(b.title, undefined, { sensitivity: "base" }));
   if (state.sort === "bpm-asc") visibleBeats.sort((a, b) => (a.bpm || 999) - (b.bpm || 999));
   if (state.sort === "bpm-desc") visibleBeats.sort((a, b) => (b.bpm || 0) - (a.bpm || 0));
 
   $("#beatList").innerHTML = visibleBeats.map((b, i) => {
-    const extra = [...b.genres.slice(1), b.bpm && `${b.bpm} BPM`, b.key].filter(Boolean).join(" · ");
     return `
     <div class="beat ${b.audio ? "playable" : ""}" data-id="${esc(b.id)}" title="${b.audio ? "Play preview" : "Listen on Traktrain"}">
       <span class="beat-num"><span class="beat-num-txt">${String(i + 1).padStart(2, "0")}</span><span class="eq"><span></span><span></span><span></span></span></span>
       ${coverHTML(b, "", { overlay: b.audio ? ICON.play + ICON.pause : ICON.out })}
       <div class="beat-title">
         <strong>${esc(b.title)}</strong>
-        <div class="beat-tags"><span class="tag tag-meta">${esc(b.genres[0])}</span>${(b.tags || []).slice(0, 4).map((t) => `<span class="tag">${esc(cleanTag(t))}</span>`).join("")}</div>
+        <div class="beat-tags">${(b.tags || []).slice(0, 4).map((t) => `<span class="tag">${esc(cleanTag(t))}</span>`).join("")}</div>
       </div>
-      <span class="beat-stat"><b>${esc(b.genres[0])}</b>${esc(extra)}</span>
       ${waveHTML(b.id)}
       <span class="beat-price"><small>${b.price == null ? "" : "MP3 lease"}</small>${money(b.price)}</span>
       <a class="btn btn-ghost btn-sm" href="${esc(b.url)}" target="_blank" rel="noopener" data-buy>Buy</a>
@@ -265,16 +256,12 @@ $("#beatList").addEventListener("click", (e) => {
   const queue = visibleBeats.filter((b) => b.audio);
   Player.load(queue, queue.indexOf(beat));
 });
-$("#genreChips").addEventListener("click", (e) => {
-  const c = e.target.closest(".chip"); if (!c) return;
-  state.genre = c.dataset.genre; renderChips(); renderBeats();
-});
 $("#search").addEventListener("input", (e) => { state.q = e.target.value; renderBeats(); });
 $("#sort").addEventListener("change", (e) => { state.sort = e.target.value; renderBeats(); });
 
 // scroll to a beat's row and light it up (used by the hero ring and spotlight card)
 function jumpToBeat(beat) {
-  if (state.genre !== "All" || state.q) { state.genre = "All"; state.q = ""; $("#search").value = ""; renderChips(); renderBeats(); }
+  if (state.q) { state.q = ""; $("#search").value = ""; renderBeats(); }
   const row = $(`.beat[data-id="${beat.id}"]`); if (!row) return;
   row.scrollIntoView({ behavior: "smooth", block: "center" });
   row.classList.remove("flash"); void row.offsetWidth; row.classList.add("flash");
@@ -423,7 +410,7 @@ const Ring = {
              <div class="rc-cap"><span>${esc(item.type)} · ${item.year}</span><strong>${esc(item.title)}</strong></div></div>`
         : `<div class="ring-card is-beat" data-i="${i}" style="${vars}">
              <span class="rc-kicker">Beat · ${money(item.price)}</span><strong class="rc-title">${esc(item.title)}</strong>
-             <span class="rc-genre">${esc(item.genres.slice(0, 2).join(" · "))}</span></div>`;
+             <span class="rc-genre">Prod. ${esc(SITE.name)}</span></div>`;
     }).join("");
     this.cards = $$(".ring-card", this.el);
     this.layout();
@@ -506,7 +493,7 @@ function renderSpot() {
   const [c1, c2, c3] = paletteFor(b);
   spotCard.style.setProperty("--c1", c1); spotCard.style.setProperty("--c2", c2); spotCard.style.setProperty("--c3", c3);
   spotCard.innerHTML = `<span class="spot-kicker">Beat · ${money(b.price)}</span>
-    <span><strong class="spot-title">${esc(b.title)}</strong><span class="spot-genre">${esc(b.genres.join(" · "))}</span></span>
+    <span><strong class="spot-title">${esc(b.title)}</strong><span class="spot-genre">Prod. ${esc(SITE.name)}</span></span>
     <span class="spot-btn" aria-hidden="true">${ICON.out}</span>`;
   spotCard.setAttribute("aria-label", `${b.title}, ${money(b.price)} beat: show it in the catalogue`);
   $("#spotCount").textContent = `${String(spotIndex + 1).padStart(2, "0")} / ${String(BEATS.length).padStart(2, "0")}`;
@@ -539,7 +526,7 @@ function toast(msg) {
   clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 3800);
 }
 
-renderChips(); renderBeats(); renderFeatured(); Ring.init();
+renderBeats(); renderFeatured(); Ring.init();
 let lastFrame = performance.now();
 (function loop(now) {
   const dt = Math.min(64, now - lastFrame); lastFrame = now;

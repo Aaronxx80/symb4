@@ -371,7 +371,7 @@ sup { font-size: .42em; vertical-align: top; position: relative; top: .2em; marg
 .beat-list { border-top: 1px solid var(--line); }
 .beat {
   display: grid; align-items: center; gap: 24px;
-  grid-template-columns: 36px 64px minmax(160px, 1.3fr) minmax(110px, .9fr) minmax(120px, 1.5fr) 80px 90px;
+  grid-template-columns: 36px 64px minmax(180px, 1.4fr) minmax(140px, 1.8fr) 80px 90px;
   padding: 16px 14px; border-bottom: 1px solid var(--line); position: relative;
   transition: background .3s; cursor: pointer;
 }
@@ -548,7 +548,7 @@ sup { font-size: .42em; vertical-align: top; position: relative; top: .2em; marg
 
 /* ============ responsive ============ */
 @media (max-width: 1180px) {
-  .beat { grid-template-columns: 30px 56px 1fr 140px 80px 90px; }
+  .beat { grid-template-columns: 30px 56px 1fr 80px 90px; }
   .beat .wave { display: none; }
   .beat .cover { width: 56px; }
   .release-grid { grid-template-columns: repeat(3, 1fr); }
