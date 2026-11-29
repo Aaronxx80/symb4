@@ -1,0 +1,227 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0A060E">
+  <title>SYMB4 — Beats & Original Music</title>
+  <meta name="description" content="Premium beats for sale and original music by SYMB4.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800&family=Six+Caps&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="backdrop" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <!-- ================= NAV (floating glass pill) ================= -->
+  <header class="nav" id="nav">
+    <a class="logo" href="#top" data-site-name>SYMB4</a>
+    <nav class="nav-links" id="navLinks">
+      <a href="#beats">Beats</a>
+      <a href="#licensing">Licensing</a>
+      <a href="#music">Music</a>
+      <a href="#about">About</a>
+      <a href="#contact" class="btn btn-gold btn-sm">Contact</a>
+    </nav>
+    <button class="menu-btn" id="menuBtn" aria-label="Open menu"><span></span><span></span></button>
+  </header>
+
+  <!-- ================= HERO ================= -->
+  <section class="hero" id="top">
+    <div class="hero-panel glass">
+      <div class="hero-head">
+        <span class="hero-mark" data-site-name>SYMB4</span>
+        <span class="hero-num" aria-hidden="true">01</span>
+        <div class="hero-spec">
+          <p><b>Producer &amp; artist</b>Beats for artists<br>+ original records</p>
+          <p><b>Catalogue</b><span id="statBeats">—</span> beats · <span id="statReleases">—</span> releases<br>MP3 leases from <span id="statFrom">—</span></p>
+        </div>
+        <div class="hero-actions">
+          <a href="#beats" class="btn btn-gold">Browse beats</a>
+          <a href="#music" class="btn btn-ghost">Hear the music</a>
+        </div>
+      </div>
+
+      <div class="hero-body">
+        <!-- one beat at a time; "Next beat" cycles through the catalogue -->
+        <div class="spot">
+          <a class="spot-card" id="spotCard" href="#beats"></a>
+          <button class="spot-pill" id="spotNext" type="button">
+            <span class="spot-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.34-5.66M20 4v5h-5"/></svg></span>
+            <b>Next beat</b><span class="spot-count" id="spotCount"></span>
+          </button>
+        </div>
+
+        <!-- 3D ring of releases + beats over a dusk scene, with glass orbs. Drag to spin, tap a card to open it. -->
+        <div class="stage-card">
+          <div class="stage-scene" aria-hidden="true"></div>
+          <div class="hero-wordmark" aria-hidden="true" data-site-name-plain>SYMB4</div>
+          <div class="hero-stage" id="heroStage" aria-hidden="true">
+            <div class="ring" id="ring"></div>
+          </div>
+          <span class="orb orb-1" aria-hidden="true"></span>
+          <span class="orb orb-2" aria-hidden="true"></span>
+          <span class="orb orb-3" aria-hidden="true"></span>
+          <div class="stage-label">
+            <span class="eyebrow">SYMB4 — beats &amp; records</span>
+            <h1>Sound, tailored.</h1>
+          </div>
+          <span class="stage-tag" aria-hidden="true"><b>Drag the ring</b><span>Tap a card to open it</span><i></i></span>
+        </div>
+      </div>
+    </div>
+
+    <a class="drop-bar glass" id="dropCard" href="#music"></a>
+  </section>
+
+  <div class="marquee glass" aria-hidden="true">
+    <div class="marquee-track" id="marqueeTrack"></div>
+  </div>
+
+  <!-- ================= BEATS ================= -->
+  <section class="section" id="beats">
+    <div class="section-head reveal">
+      <div class="sec-title">
+        <span class="sec-num" aria-hidden="true">02</span>
+        <div>
+          <p class="eyebrow">The catalogue</p>
+          <h2>Beats <em>for sale</em></h2>
+        </div>
+      </div>
+      <p class="section-sub">Tap a beat to listen. Purchases go through Traktrain.</p>
+    </div>
+
+    <div class="controls reveal">
+      <div class="search">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="search" type="search" placeholder="Search title, genre, artist tag…" autocomplete="off">
+      </div>
+      <div class="chips" id="genreChips" role="tablist" aria-label="Filter by genre"></div>
+      <select id="sort" aria-label="Sort beats">
+        <option value="new">Newest</option>
+        <option value="az">A–Z</option>
+      </select>
+    </div>
+
+    <div class="beat-list" id="beatList"></div>
+    <p class="empty" id="emptyState" hidden>No beats match that search.</p>
+  </section>
+
+  <!-- ================= LICENSING ================= -->
+  <section class="section" id="licensing">
+    <div class="section-head reveal">
+      <div class="sec-title">
+        <span class="sec-num" aria-hidden="true">03</span>
+        <div>
+          <p class="eyebrow">Licensing</p>
+          <h2>Choose your <em>terms</em></h2>
+        </div>
+      </div>
+      <p class="section-sub">Leases are sold through Traktrain. For exclusive rights or custom work, reach out directly.</p>
+    </div>
+    <div class="tiers" id="tiers"></div>
+  </section>
+
+  <!-- ================= MUSIC / PORTFOLIO ================= -->
+  <section class="section" id="music">
+    <div class="section-head reveal">
+      <div class="sec-title">
+        <span class="sec-num" aria-hidden="true">04</span>
+        <div>
+          <p class="eyebrow">Discography</p>
+          <h2>Original <em>music</em></h2>
+        </div>
+      </div>
+      <p class="section-sub">EPs and singles, streaming through SoundCloud.</p>
+    </div>
+
+    <article class="featured reveal" id="featured"></article>
+    <div class="release-grid" id="releaseGrid"></div>
+    <div class="more-music" id="moreMusic"></div>
+  </section>
+
+  <!-- ================= ABOUT (smoked glass) ================= -->
+  <section class="section about theme-dark" id="about">
+    <div class="about-quote reveal">
+      <span class="sec-num" aria-hidden="true">05</span>
+      <p>“I don’t make beats to fill space. I make rooms for artists to walk into.”</p>
+    </div>
+    <div class="about-body reveal">
+      <p class="eyebrow">About</p>
+      <!-- PLACEHOLDER BIO: replace with your real story, years active, placements, etc. -->
+      <p>SYMB4 is a producer and recording artist: beats for other artists on one side, SYMB4’s own records on the other, most recently the Vantage EP (2025).</p>
+      <p>Every beat here is ready to record on. Need something custom? Let’s build it from scratch.</p>
+      <a href="#contact" class="btn btn-ghost">Book a custom session</a>
+    </div>
+  </section>
+
+  <!-- ================= CONTACT ================= -->
+  <section class="section contact" id="contact">
+    <div class="section-head reveal">
+      <div class="sec-title">
+        <span class="sec-num" aria-hidden="true">06</span>
+        <div>
+          <p class="eyebrow">Contact</p>
+          <h2>Let’s <em>work.</em></h2>
+        </div>
+      </div>
+      <p class="section-sub">Exclusives, custom beats, features: get in touch.</p>
+    </div>
+    <form class="contact-form reveal" id="contactForm">
+      <label><span>Name</span><input name="name" required></label>
+      <label><span>Email</span><input name="email" type="email" required></label>
+      <label class="full"><span>Inquiry</span>
+        <select name="topic">
+          <option>Exclusive purchase</option>
+          <option>Custom beat</option>
+          <option>Feature / collaboration</option>
+          <option>Other</option>
+        </select>
+      </label>
+      <label class="full"><span>Message</span><textarea name="message" rows="4" required></textarea></label>
+      <button class="btn btn-gold full" type="submit">Send inquiry</button>
+    </form>
+  </section>
+
+  <footer class="footer glass">
+    <a class="logo" href="#top" data-site-name>SYMB4</a>
+    <div class="socials" id="socials"></div>
+    <p>© <span id="year"></span> <span data-site-name-plain>SYMB4</span>. All rights reserved.</p>
+  </footer>
+
+  <!-- ================= PLAYER BAR (smoked glass) ================= -->
+  <div class="player theme-dark" id="player" aria-label="Audio player">
+    <div class="player-track">
+      <div class="cover cover-sm" id="pCover"></div>
+      <div class="player-meta">
+        <strong id="pTitle">—</strong>
+        <span id="pSub">—</span>
+      </div>
+    </div>
+    <div class="player-center">
+      <div class="player-btns">
+        <button class="icon-btn" id="pPrev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M6 5v14M19 5 9 12l10 7z"/></svg></button>
+        <button class="icon-btn play-main" id="pPlay" aria-label="Play/Pause"><svg class="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></svg><svg class="i-pause" viewBox="0 0 24 24"><path d="M7 4h3.5v16H7zM13.5 4H17v16h-3.5z"/></svg></button>
+        <button class="icon-btn" id="pNext" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M18 5v14M5 5l10 7-10 7z"/></svg></button>
+      </div>
+      <div class="progress-row">
+        <span id="pCur">0:00</span>
+        <div class="progress" id="pBar"><div class="progress-fill" id="pFill"></div></div>
+        <span id="pDur">0:30</span>
+      </div>
+    </div>
+    <div class="player-right">
+      <input type="range" id="pVol" min="0" max="1" step="0.01" value="0.8" aria-label="Volume">
+      <button class="btn btn-gold btn-sm" id="pBuy">Buy</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <!-- SoundCloud's official widget API: lets the tracklist control the embedded player -->
+  <script src="https://w.soundcloud.com/player/api.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
