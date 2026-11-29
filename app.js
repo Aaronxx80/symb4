@@ -143,8 +143,6 @@ $("#statBeats").textContent = BEATS.length;
 $("#statReleases").textContent = RELEASES.length;
 $("#statFrom").textContent = minPrice != null ? `$${minPrice}` : "—";
 
-// scrolling strip under the hero: beat titles
-$("#marqueeTrack").innerHTML = BEATS.map((b) => `<span>${esc(b.title)}</span><i>✦</i>`).join("").repeat(2);
 
 /* ============================================================
    BEAT PLAYER — plays a beat's own preview file (audio field)
